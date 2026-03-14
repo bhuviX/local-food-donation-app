@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Volunteer Leaderboard | Local Food Donation App{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div>
+        <span class="eyebrow">Volunteer Leaderboard</span>
+        <h2 class="mt-2">Top community helpers</h2>
+        <p class="text-muted mb-0">Volunteers are ranked by completed deliveries and active contribution.</p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-dark rounded-pill">Back to Dashboard</a>
+</div>
+
+<div class="dashboard-card">
+    {% if leaderboard_rows %}
+        <div class="table-responsive">
+            <table class="table align-middle custom-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Volunteer</th>
+                        <th>Completed Deliveries</th>
+                        <th>Active Deliveries</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in leaderboard_rows %}
+                        <tr>
+                            <td><span class="leader-rank">{{ loop.index }}</span></td>
+                            <td>
+                                <strong>{{ row.full_name }}</strong>
+                                <div class="small text-muted">{{ row.organization_name }}</div>
+                            </td>
+                            <td>{{ row.completed_deliveries }}</td>
+                            <td>{{ row.active_deliveries }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h4>No volunteers on the board yet</h4>
+            <p>Leaderboard data will appear after delivery activity begins.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+.venv/
+.python/
+.mariadb/
+.dbdata/
+.dbrun/
+.logs/
+.tmp/
+tmp-work/
+pip-bootstrap/
+__pycache__/
+*.pyc
+*.zip
+*.txt
+.env
+.env.*
+service-account*.json

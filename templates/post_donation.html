@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Post Donation | Local Food Donation App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-8">
+        <div class="form-card">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                <div>
+                    <span class="eyebrow">Donor Form</span>
+                    <h2 class="mt-2">Post a New Food Donation</h2>
+                </div>
+                <a href="{{ url_for('donor_dashboard') }}" class="btn btn-outline-dark rounded-pill">Back to Dashboard</a>
+            </div>
+
+            <form method="post" class="mt-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Food Name</label>
+                        <input type="text" name="food_name" class="form-control" placeholder="Veg Biryani / Packed Meals" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Quantity</label>
+                        <input type="text" name="quantity" class="form-control" placeholder="50 meal boxes" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Estimated Meal Count</label>
+                        <input type="number" name="meal_count" class="form-control" min="1" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Pickup Time</label>
+                        <input type="datetime-local" name="pickup_time" class="form-control future-datetime" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Expiry Time</label>
+                        <input type="datetime-local" name="expiry_time" class="form-control future-datetime" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Pickup Location</label>
+                        <input type="text" name="location" class="form-control" placeholder="Restaurant address / event location" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Food Description</label>
+                        <textarea name="description" rows="4" class="form-control" placeholder="Mention packaging, food type, special instructions, or contact notes"></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-warning rounded-pill px-4 mt-4">Publish Donation</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

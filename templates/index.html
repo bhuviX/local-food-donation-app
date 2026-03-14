@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Local Food Donation App{% endblock %}
+
+{% block content %}
+<section class="hero-section rounded-4 overflow-hidden mb-5">
+    <div class="row g-0 align-items-center">
+        <div class="col-lg-7">
+            <div class="hero-copy p-4 p-md-5">
+                <span class="eyebrow">Community Powered Food Rescue</span>
+                <h1 class="display-5 fw-bold mt-3">Connect restaurants, NGOs, and volunteers to save good food.</h1>
+                <p class="lead text-muted mt-3">
+                    Local Food Donation App helps donors share surplus meals quickly, NGOs request support, and volunteers coordinate timely deliveries.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="{{ url_for('register') }}" class="btn btn-warning btn-lg rounded-pill px-4">Create Account</a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-dark btn-lg rounded-pill px-4">Login</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="hero-stats p-4 p-md-5">
+                <div class="stat-bubble">
+                    <small>Total Donations</small>
+                    <strong>{{ stats.total_donations }}</strong>
+                </div>
+                <div class="stat-bubble accent-green">
+                    <small>Meals Shared</small>
+                    <strong>{{ stats.total_meals }}</strong>
+                </div>
+                <div class="stat-bubble accent-red">
+                    <small>Meals Delivered</small>
+                    <strong>{{ stats.delivered_meals }}</strong>
+                </div>
+                <div class="stat-bubble accent-blue">
+                    <small>Active Volunteers</small>
+                    <strong>{{ stats.volunteers }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="feature-card h-100">
+                <span class="feature-icon bg-warning-subtle text-warning-emphasis">D</span>
+                <h3>For Donors</h3>
+                <p>Post surplus food with quantity, pickup time, location, and expiry details. Track every donation from posting to delivery.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card h-100">
+                <span class="feature-icon bg-success-subtle text-success-emphasis">N</span>
+                <h3>For NGOs</h3>
+                <p>View available donations, accept requests, raise emergency needs, and confirm when the food is collected.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="feature-card h-100">
+                <span class="feature-icon bg-info-subtle text-info-emphasis">V</span>
+                <h3>For Volunteers</h3>
+                <p>Pick up delivery tasks, update real-time delivery status, and move up the volunteer leaderboard.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="section-heading mb-4">
+        <span class="eyebrow">Core Features</span>
+        <h2>Everything needed for a complete student project</h2>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="mini-card h-100">
+                <h4>Role-Based Login</h4>
+                <p>Separate dashboards for donor, NGO, volunteer, and admin workflows.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="mini-card h-100">
+                <h4>Expiry Countdown</h4>
+                <p>Each donation shows a live timer so urgent food can be prioritized first.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="mini-card h-100">
+                <h4>Emergency Requests</h4>
+                <p>NGOs can quickly raise urgent food requirements for local support.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="mini-card h-100">
+                <h4>Impact Tracking</h4>
+                <p>Monitor meals shared, deliveries completed, and volunteer contribution.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-panel rounded-4 p-4 p-md-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="eyebrow text-white-50">Start Helping Locally</span>
+            <h2 class="text-white mt-2">Create your account and begin reducing food waste today.</h2>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <a href="{{ url_for('register') }}" class="btn btn-light btn-lg rounded-pill px-4">Get Started</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

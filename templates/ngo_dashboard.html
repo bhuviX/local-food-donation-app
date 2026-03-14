@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}NGO Dashboard | Local Food Donation App{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div>
+        <span class="eyebrow">NGO Dashboard</span>
+        <h2 class="mt-2">Welcome, {{ g.user.full_name }}</h2>
+        <p class="text-muted mb-0">Accept available donations, manage collection, and raise emergency requests when food is urgently needed.</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-lg-7">
+        <div class="dashboard-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="section-title mb-0">Available Donations</h3>
+                <span class="text-muted small">{{ available_donations|length }} available</span>
+            </div>
+
+            {% if available_donations %}
+                <div class="row g-3">
+                    {% for donation in available_donations %}
+                        <div class="col-md-6">
+                            <div class="task-card h-100">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div>
+                                        <h4>{{ donation.food_name }}</h4>
+                                        <p class="mb-1">{{ donation.quantity }} | {{ donation.meal_count }} meals</p>
+                                        <p class="small text-muted mb-1">Donor: {{ donation.donor_org or donation.donor_name }}</p>
+                                        <p class="small text-muted mb-1">Phone: {{ donation.donor_phone }}</p>
+                                        <p class="small text-muted mb-2">Pickup: {{ donation.pickup_time|format_datetime }}</p>
+                                        <p class="small mb-0">{{ donation.location }}</p>
+                                    </div>
+                                    <span class="badge text-bg-warning">Fresh</span>
+                                </div>
+                                <div class="mt-3">
+                                    <span class="countdown-badge mb-3 d-inline-flex" data-expiry="{{ donation.expiry_time.strftime('%Y-%m-%dT%H:%M:%S') }}">
+                                        Loading...
+                                    </span>
+                                    <form method="post" action="{{ url_for('accept_donation', donation_id=donation.id) }}">
+                                        <button type="submit" class="btn btn-success rounded-pill w-100">Accept Donation</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h4>No available donations</h4>
+                    <p>Check again later for new donor posts.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="dashboard-card h-100">
+            <h3 class="section-title">Emergency Food Request</h3>
+            <p class="text-muted">Create a request when your NGO needs urgent support.</p>
+            <form method="post" action="{{ url_for('create_emergency_request') }}">
+                <div class="mb-3">
+                    <label class="form-label">Title</label>
+                    <input type="text" name="title" class="form-control" placeholder="Need 100 packed meals tonight" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Quantity Needed</label>
+                    <input type="text" name="quantity_needed" class="form-control" placeholder="100 meal packets" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Location</label>
+                    <input type="text" name="location" class="form-control" placeholder="Shelter location or service area" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Priority</label>
+                    <select name="priority" class="form-select">
+                        <option value="normal">Normal</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Details</label>
+                    <textarea name="details" rows="4" class="form-control" placeholder="Add details about the need, beneficiaries, or timing"></textarea>
+                </div>
+                <button type="submit" class="btn btn-warning rounded-pill px-4">Create Emergency Request</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="dashboard-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="section-title mb-0">Accepted Donations</h3>
+                <span class="text-muted small">Manage collection and volunteer assignment</span>
+            </div>
+
+            {% if accepted_requests %}
+                <div class="table-responsive">
+                    <table class="table align-middle custom-table">
+                        <thead>
+                            <tr>
+                                <th>Food</th>
+                                <th>Donor</th>
+                                <th>Volunteer</th>
+                                <th>Donation Status</th>
+                                <th>Delivery Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in accepted_requests %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ item.food_name }}</strong>
+                                        <div class="small text-muted">{{ item.quantity }} | {{ item.meal_count }} meals</div>
+                                    </td>
+                                    <td>
+                                        {{ item.donor_name }}
+                                        <div class="small text-muted">{{ item.donor_phone }}</div>
+                                    </td>
+                                    <td>{{ item.volunteer_name }}</td>
+                                    <td>
+                                        <span class="badge text-bg-light border status-pill status-{{ item.donation_status }}">
+                                            {{ item.donation_status|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge text-bg-light border">{{ item.pickup_status|replace('_', ' ')|title }}</span>
+                                    </td>
+                                    <td>
+                                        {% if item.request_status != 'collected' and item.donation_status != 'delivered' %}
+                                            <form method="post" action="{{ url_for('mark_collected', request_id=item.request_id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-success rounded-pill">Mark Collected</button>
+                                            </form>
+                                        {% else %}
+                                            <span class="text-muted small">Already updated</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h4>No accepted donations yet</h4>
+                    <p>Accept a donation from the list above to get started.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="dashboard-card h-100">
+            <h3 class="section-title">My Emergency Requests</h3>
+
+            {% if emergency_requests %}
+                <div class="d-flex flex-column gap-3">
+                    {% for emergency in emergency_requests %}
+                        <div class="mini-request">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h4>{{ emergency.title }}</h4>
+                                <span class="badge rounded-pill text-bg-danger">{{ emergency.priority|title }}</span>
+                            </div>
+                            <p class="mb-1">{{ emergency.details }}</p>
+                            <p class="small text-muted mb-1">Need: {{ emergency.quantity_needed }}</p>
+                            <p class="small text-muted mb-0">Status: {{ emergency.status|title }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state compact">
+                    <p class="mb-0">No emergency requests created yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

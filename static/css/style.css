@@ -1,0 +1,461 @@
+:root {
+    --bg-main: #f8f2e8;
+    --bg-soft: #fffaf2;
+    --ink: #24303f;
+    --muted: #667085;
+    --primary: #e88b2f;
+    --primary-dark: #b75f12;
+    --green: #2f7d4d;
+    --blue: #256d85;
+    --red: #c34c3c;
+    --card: rgba(255, 255, 255, 0.86);
+    --border: rgba(36, 48, 63, 0.08);
+    --shadow: 0 24px 50px rgba(109, 74, 31, 0.12);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    color: var(--ink);
+    background:
+        radial-gradient(circle at top left, rgba(232, 139, 47, 0.15), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(47, 125, 77, 0.12), transparent 32%),
+        linear-gradient(180deg, #fffaf3 0%, #f7efe1 100%);
+    min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4,
+.navbar-brand {
+    font-family: "Merriweather", serif;
+}
+
+a {
+    color: var(--primary-dark);
+    text-decoration: none;
+}
+
+a:hover {
+    color: #8c4509;
+}
+
+.app-navbar {
+    background: linear-gradient(135deg, rgba(30, 43, 57, 0.95), rgba(43, 69, 84, 0.92));
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.nav-link {
+    color: rgba(255, 255, 255, 0.86) !important;
+    font-weight: 500;
+}
+
+.nav-link:hover {
+    color: #fff !important;
+}
+
+.user-pill {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding-inline: 14px !important;
+}
+
+.page-shell {
+    min-height: calc(100vh - 130px);
+}
+
+.app-footer {
+    color: #fbf6ee;
+    background: #1d2b37;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--primary-dark);
+}
+
+.hero-section,
+.dashboard-card,
+.feature-card,
+.mini-card,
+.form-card,
+.cta-panel {
+    box-shadow: var(--shadow);
+}
+
+.hero-section {
+    background: linear-gradient(135deg, rgba(255, 246, 233, 0.97), rgba(255, 255, 255, 0.92));
+    border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.hero-copy {
+    padding-right: 3rem;
+}
+
+.hero-stats {
+    min-height: 100%;
+    background:
+        linear-gradient(160deg, rgba(232, 139, 47, 0.18), rgba(37, 109, 133, 0.12)),
+        #fffaf4;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.stat-bubble {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 120px;
+    border-radius: 24px;
+    padding: 1.1rem;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border);
+}
+
+.stat-bubble small {
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+}
+
+.stat-bubble strong {
+    font-size: 2rem;
+}
+
+.accent-green {
+    border-color: rgba(47, 125, 77, 0.18);
+}
+
+.accent-red {
+    border-color: rgba(195, 76, 60, 0.2);
+}
+
+.accent-blue {
+    border-color: rgba(37, 109, 133, 0.2);
+}
+
+.feature-card,
+.mini-card,
+.form-card,
+.dashboard-card,
+.task-card,
+.mini-request,
+.highlight-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+}
+
+.feature-card,
+.mini-card,
+.form-card,
+.dashboard-card {
+    padding: 1.5rem;
+}
+
+.feature-card,
+.mini-card,
+.task-card,
+.mini-request,
+.dashboard-card {
+    animation: floatUp 0.45s ease;
+}
+
+.feature-icon {
+    width: 52px;
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.section-heading h2,
+.section-title {
+    margin-bottom: 0.35rem;
+}
+
+.mini-card h4,
+.feature-card h3,
+.task-card h4,
+.mini-request h4 {
+    margin-bottom: 0.5rem;
+}
+
+.cta-panel {
+    background: linear-gradient(135deg, #213240, #355466);
+}
+
+.form-card {
+    padding: 2rem;
+}
+
+.form-control,
+.form-select {
+    border-radius: 16px;
+    border: 1px solid rgba(36, 48, 63, 0.14);
+    padding: 0.8rem 0.95rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: rgba(232, 139, 47, 0.8);
+    box-shadow: 0 0 0 0.25rem rgba(232, 139, 47, 0.15);
+}
+
+.dashboard-card {
+    height: 100%;
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::after {
+    content: "";
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(232, 139, 47, 0.09);
+    top: -24px;
+    right: -24px;
+}
+
+.stat-card h3 {
+    font-size: 2.2rem;
+    margin-top: 0.3rem;
+    position: relative;
+}
+
+.accent-card::after {
+    background: rgba(232, 139, 47, 0.18);
+}
+
+.accent-card-green::after {
+    background: rgba(47, 125, 77, 0.18);
+}
+
+.accent-card-blue::after {
+    background: rgba(37, 109, 133, 0.16);
+}
+
+.compact-card {
+    text-align: center;
+}
+
+.task-card,
+.mini-request {
+    padding: 1.2rem;
+}
+
+.custom-table {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.32);
+}
+
+.custom-table thead th {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-bottom-width: 1px;
+}
+
+.custom-table td,
+.custom-table th {
+    vertical-align: middle;
+    border-color: rgba(36, 48, 63, 0.08);
+}
+
+.status-pill {
+    font-weight: 600;
+}
+
+.status-available {
+    color: #915300;
+}
+
+.status-accepted {
+    color: var(--blue);
+}
+
+.status-collected {
+    color: var(--green);
+}
+
+.status-delivered {
+    color: #14532d;
+}
+
+.status-expired,
+.status-removed {
+    color: var(--red);
+}
+
+.countdown-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: rgba(232, 139, 47, 0.12);
+    color: var(--primary-dark);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    border: 1px dashed rgba(36, 48, 63, 0.16);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.4);
+}
+
+.empty-state.compact {
+    padding: 1.5rem 1rem;
+}
+
+.leader-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(36, 48, 63, 0.08);
+}
+
+.leader-rank {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    font-weight: 700;
+    background: rgba(232, 139, 47, 0.16);
+    color: var(--primary-dark);
+}
+
+.impact-bar-group {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.2rem;
+}
+
+.impact-progress {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(36, 48, 63, 0.08);
+}
+
+.highlight-box {
+    padding: 1.2rem;
+    background: linear-gradient(135deg, rgba(255, 204, 128, 0.18), rgba(255, 255, 255, 0.72));
+}
+
+.auth-divider {
+    position: relative;
+    text-align: center;
+    margin: 1.5rem 0;
+}
+
+.auth-divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    border-top: 1px solid rgba(36, 48, 63, 0.12);
+}
+
+.auth-divider span {
+    position: relative;
+    display: inline-block;
+    padding: 0 0.9rem;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.92);
+}
+
+.google-login-btn {
+    border-width: 1px;
+}
+
+.auth-note {
+    color: var(--muted);
+}
+
+.btn {
+    font-weight: 600;
+}
+
+.btn-warning {
+    color: #1f1f1f;
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-warning:hover {
+    color: #1f1f1f;
+    background-color: #d97c21;
+    border-color: #d97c21;
+}
+
+@keyframes floatUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 991px) {
+    .hero-copy {
+        padding-right: 1.5rem;
+    }
+
+    .hero-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 767px) {
+    .hero-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .feature-card,
+    .mini-card,
+    .form-card,
+    .dashboard-card {
+        padding: 1.2rem;
+    }
+
+    .stat-card h3 {
+        font-size: 1.9rem;
+    }
+
+    .user-pill {
+        padding-inline: 0 !important;
+        background: transparent;
+    }
+}

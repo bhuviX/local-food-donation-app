@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Volunteer Dashboard | Local Food Donation App{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div>
+        <span class="eyebrow">Volunteer Dashboard</span>
+        <h2 class="mt-2">Welcome, {{ g.user.full_name }}</h2>
+        <p class="text-muted mb-0">Accept delivery requests, update movement status, and support food distribution on time.</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-6">
+        <div class="dashboard-card stat-card">
+            <small>Completed Deliveries</small>
+            <h3>{{ stats.completed_deliveries or 0 }}</h3>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="dashboard-card stat-card accent-card-blue">
+            <small>Active Deliveries</small>
+            <h3>{{ stats.active_deliveries or 0 }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="dashboard-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="section-title mb-0">Delivery Requests</h3>
+                <span class="text-muted small">Open requests and your active deliveries</span>
+            </div>
+
+            {% if deliveries %}
+                <div class="d-flex flex-column gap-3">
+                    {% for delivery in deliveries %}
+                        <div class="task-card">
+                            <div class="row g-3 align-items-start">
+                                <div class="col-lg-7">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <div>
+                                            <h4>{{ delivery.food_name or delivery.title }}</h4>
+                                            <p class="mb-1">{{ delivery.quantity or 'As requested' }}{% if delivery.meal_count %} | {{ delivery.meal_count }} meals{% endif %}</p>
+                                            <p class="small text-muted mb-1">Donor: {{ delivery.donor_name or 'Emergency request' }}</p>
+                                            <p class="small text-muted mb-1">NGO: {{ delivery.ngo_name }}</p>
+                                            {% if delivery.donor_phone %}
+                                                <p class="small text-muted mb-1">Donor Phone: {{ delivery.donor_phone }}</p>
+                                            {% endif %}
+                                            <p class="small mb-1">Pickup / Delivery Area: {{ delivery.donation_location or delivery.request_location }}</p>
+                                            <p class="small text-muted mb-0">Current Status: {{ delivery.pickup_status|replace('_', ' ')|title }}</p>
+                                        </div>
+                                        <span class="badge text-bg-light border">{{ delivery.request_status|title }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-lg-5">
+                                    {% if not delivery.volunteer_id %}
+                                        <form method="post" action="{{ url_for('accept_delivery', delivery_id=delivery.id) }}">
+                                            <button type="submit" class="btn btn-success rounded-pill w-100">Accept Delivery</button>
+                                        </form>
+                                    {% else %}
+                                        <form method="post" action="{{ url_for('update_delivery_status', delivery_id=delivery.id) }}">
+                                            <div class="mb-2">
+                                                <label class="form-label small">Update Status</label>
+                                                <select name="pickup_status" class="form-select">
+                                                    <option value="picked_up">Picked Up</option>
+                                                    <option value="on_the_way">On The Way</option>
+                                                    <option value="delivered">Delivered</option>
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label small">Delivery Notes</label>
+                                                <textarea name="delivery_notes" rows="3" class="form-control" placeholder="Add delivery update"></textarea>
+                                            </div>
+                                            <button type="submit" class="btn btn-warning rounded-pill w-100">Save Update</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h4>No delivery requests yet</h4>
+                    <p>Accepted NGO requests will appear here for volunteers.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="dashboard-card h-100">
+            <h3 class="section-title">Top Volunteers</h3>
+            <p class="text-muted">Latest leaderboard snapshot.</p>
+
+            {% if top_volunteers %}
+                <div class="d-flex flex-column gap-3">
+                    {% for volunteer in top_volunteers %}
+                        <div class="leader-row">
+                            <div class="leader-rank">{{ loop.index }}</div>
+                            <div>
+                                <strong>{{ volunteer.full_name }}</strong>
+                                <div class="small text-muted">{{ volunteer.organization_name }}</div>
+                            </div>
+                            <div class="ms-auto text-end">
+                                <strong>{{ volunteer.completed_deliveries }}</strong>
+                                <div class="small text-muted">deliveries</div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state compact">
+                    <p class="mb-0">Leaderboard will appear after the first completed delivery.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

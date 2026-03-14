@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Impact Dashboard | Local Food Donation App{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div>
+        <span class="eyebrow">Impact Dashboard</span>
+        <h2 class="mt-2">Community donation impact</h2>
+        <p class="text-muted mb-0">Track meals saved, donation flow, and user participation across the platform.</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-6 col-xl-3">
+        <div class="dashboard-card stat-card">
+            <small>Total Donations</small>
+            <h3>{{ totals.total_donations or 0 }}</h3>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="dashboard-card stat-card accent-card-green">
+            <small>Total Meals Shared</small>
+            <h3>{{ totals.total_meals or 0 }}</h3>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="dashboard-card stat-card accent-card">
+            <small>Available Donations</small>
+            <h3>{{ totals.available_donations or 0 }}</h3>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="dashboard-card stat-card accent-card-blue">
+            <small>Delivered Donations</small>
+            <h3>{{ totals.delivered_donations or 0 }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-4">
+        <div class="dashboard-card h-100">
+            <h3 class="section-title">Donation Flow</h3>
+            <div class="impact-bar-group">
+                <div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Accepted</span>
+                        <strong>{{ totals.accepted_donations or 0 }}</strong>
+                    </div>
+                    <div class="progress impact-progress">
+                        <div class="progress-bar bg-warning" style="width: {{ (totals.accepted_donations / (totals.total_donations or 1) * 100) | round(0) }}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Collected</span>
+                        <strong>{{ totals.collected_donations or 0 }}</strong>
+                    </div>
+                    <div class="progress impact-progress">
+                        <div class="progress-bar bg-success" style="width: {{ (totals.collected_donations / (totals.total_donations or 1) * 100) | round(0) }}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Delivered</span>
+                        <strong>{{ totals.delivered_donations or 0 }}</strong>
+                    </div>
+                    <div class="progress impact-progress">
+                        <div class="progress-bar bg-info" style="width: {{ (totals.delivered_donations / (totals.total_donations or 1) * 100) | round(0) }}%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box mt-4">
+                <small class="text-uppercase">Top Volunteer</small>
+                {% if top_volunteer %}
+                    <h4 class="mt-2 mb-1">{{ top_volunteer.full_name }}</h4>
+                    <p class="mb-0">{{ top_volunteer.deliveries_completed }} completed deliveries</p>
+                {% else %}
+                    <p class="mb-0 mt-2">No delivery data available yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="dashboard-card h-100">
+            <h3 class="section-title">Users by Role</h3>
+            {% if role_counts %}
+                <div class="d-flex flex-column gap-3 mt-3">
+                    {% for role in role_counts %}
+                        <div class="leader-row">
+                            <div class="leader-rank">{{ role.role[:1]|upper }}</div>
+                            <div>
+                                <strong>{{ role.role|title }}</strong>
+                            </div>
+                            <div class="ms-auto">
+                                <strong>{{ role.total }}</strong>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state compact">
+                    <p class="mb-0">No user data available yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="dashboard-card h-100">
+            <h3 class="section-title">Recent Donations</h3>
+            {% if recent_donations %}
+                <div class="d-flex flex-column gap-3 mt-3">
+                    {% for donation in recent_donations %}
+                        <div class="mini-request">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <h4>{{ donation.food_name }}</h4>
+                                    <p class="mb-1">{{ donation.donor_name }}</p>
+                                    <p class="small text-muted mb-0">{{ donation.created_at|format_datetime }}</p>
+                                </div>
+                                <span class="badge text-bg-light border">{{ donation.status|title }}</span>
+                            </div>
+                            <div class="small mt-2">{{ donation.meal_count }} meals</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state compact">
+                    <p class="mb-0">No recent donations yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
