@@ -51,7 +51,7 @@
                                 <th>Status</th>
                                 <th>Pickup</th>
                                 <th>Expiry Timer</th>
-                                <th>NGO</th>
+                                <th>NGO / Delivery Partner</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -60,6 +60,14 @@
                                     <td>
                                         <strong>{{ donation.food_name }}</strong>
                                         <div class="small text-muted">{{ donation.meal_count }} meals</div>
+                                        <div class="tag-list mt-2">
+                                            <span class="badge rounded-pill text-bg-light border meal-type-badge">
+                                                {{ donation.meal_category|meal_category_label }}
+                                            </span>
+                                            {% for feature in donation.food_features|feature_list %}
+                                                <span class="badge rounded-pill meal-feature-badge">{{ feature }}</span>
+                                            {% endfor %}
+                                        </div>
                                     </td>
                                     <td>{{ donation.quantity }}</td>
                                     <td>
@@ -73,7 +81,29 @@
                                             Loading...
                                         </span>
                                     </td>
-                                    <td>{{ donation.ngo_name or 'Not assigned yet' }}</td>
+                                    <td>
+                                        <div>{{ donation.ngo_name or 'Not assigned yet' }}</div>
+                                        {% if donation.volunteer_name %}
+                                            <div class="partner-card mt-2">
+                                                <div class="fw-semibold">{{ donation.volunteer_name }}</div>
+                                                <div class="small text-muted">{{ donation.volunteer_phone or 'Phone pending' }}</div>
+                                                <div class="small">
+                                                    Live Location: {{ donation.volunteer_live_location or 'Not shared yet' }}
+                                                </div>
+                                                <div class="small text-muted">
+                                                    Delivery Status:
+                                                    {{ (donation.delivery_status or 'open')|replace('_', ' ')|title }}
+                                                </div>
+                                                {% if donation.volunteer_location_updated_at %}
+                                                    <div class="small text-muted">
+                                                        Updated {{ donation.volunteer_location_updated_at|format_datetime }}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        {% elif donation.status in ['accepted', 'collected'] %}
+                                            <div class="small text-muted mt-2">Volunteer will appear after delivery pickup is accepted.</div>
+                                        {% endif %}
+                                    </td>
                                 </tr>
                             {% endfor %}
                         </tbody>

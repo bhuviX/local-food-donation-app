@@ -28,6 +28,14 @@
                                     <div>
                                         <h4>{{ donation.food_name }}</h4>
                                         <p class="mb-1">{{ donation.quantity }} | {{ donation.meal_count }} meals</p>
+                                        <div class="tag-list mb-2">
+                                            <span class="badge rounded-pill text-bg-light border meal-type-badge">
+                                                {{ donation.meal_category|meal_category_label }}
+                                            </span>
+                                            {% for feature in donation.food_features|feature_list %}
+                                                <span class="badge rounded-pill meal-feature-badge">{{ feature }}</span>
+                                            {% endfor %}
+                                        </div>
                                         <p class="small text-muted mb-1">Donor: {{ donation.donor_org or donation.donor_name }}</p>
                                         <p class="small text-muted mb-1">Phone: {{ donation.donor_phone }}</p>
                                         <p class="small text-muted mb-2">Pickup: {{ donation.pickup_time|format_datetime }}</p>
@@ -118,12 +126,33 @@
                                     <td>
                                         <strong>{{ item.food_name }}</strong>
                                         <div class="small text-muted">{{ item.quantity }} | {{ item.meal_count }} meals</div>
+                                        <div class="tag-list mt-2">
+                                            <span class="badge rounded-pill text-bg-light border meal-type-badge">
+                                                {{ item.meal_category|meal_category_label }}
+                                            </span>
+                                            {% for feature in item.food_features|feature_list %}
+                                                <span class="badge rounded-pill meal-feature-badge">{{ feature }}</span>
+                                            {% endfor %}
+                                        </div>
                                     </td>
                                     <td>
                                         {{ item.donor_name }}
                                         <div class="small text-muted">{{ item.donor_phone }}</div>
                                     </td>
-                                    <td>{{ item.volunteer_name }}</td>
+                                    <td>
+                                        <div>{{ item.volunteer_name }}</div>
+                                        {% if item.volunteer_phone %}
+                                            <div class="small text-muted">{{ item.volunteer_phone }}</div>
+                                        {% endif %}
+                                        <div class="small">
+                                            Live Location: {{ item.live_location or 'Not shared yet' }}
+                                        </div>
+                                        {% if item.location_updated_at %}
+                                            <div class="small text-muted">
+                                                Updated {{ item.location_updated_at|format_datetime }}
+                                            </div>
+                                        {% endif %}
+                                    </td>
                                     <td>
                                         <span class="badge text-bg-light border status-pill status-{{ item.donation_status }}">
                                             {{ item.donation_status|title }}

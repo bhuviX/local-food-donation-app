@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS donations (
     donor_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     accepted_ngo_id INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
     food_name VARCHAR(150) NOT NULL,
+    meal_category VARCHAR(30) NOT NULL DEFAULT 'mixed',
+    food_features VARCHAR(255) NULL,
     quantity VARCHAR(100) NOT NULL,
     meal_count INTEGER NOT NULL DEFAULT 0,
     pickup_time TIMESTAMP NOT NULL,
@@ -55,6 +57,8 @@ CREATE TABLE IF NOT EXISTS deliveries (
     volunteer_id INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
     pickup_status VARCHAR(20) NOT NULL DEFAULT 'open'
         CHECK (pickup_status IN ('open', 'assigned', 'picked_up', 'on_the_way', 'delivered')),
+    live_location VARCHAR(255) NULL,
+    location_updated_at TIMESTAMP NULL,
     delivery_notes TEXT,
     accepted_at TIMESTAMP NULL,
     delivered_at TIMESTAMP NULL,

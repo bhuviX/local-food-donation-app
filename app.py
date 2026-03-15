@@ -29,6 +29,28 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = os.getenv("VERCEL") == "1" or os.getenv("FLASK_ENV") == "production"
 
+MEAL_CATEGORY_OPTIONS = [
+    ("breakfast", "Breakfast"),
+    ("lunch", "Lunch"),
+    ("dinner", "Dinner"),
+    ("fruits", "Fruits"),
+    ("snacks", "Snacks"),
+    ("beverages", "Beverages"),
+    ("mixed", "Mixed Meals"),
+]
+MEAL_CATEGORY_LABELS = dict(MEAL_CATEGORY_OPTIONS)
+MEAL_FEATURE_OPTIONS = [
+    ("freshly_cooked", "Freshly cooked"),
+    ("ready_to_eat", "Ready to eat"),
+    ("fruit_box", "Fruit box"),
+    ("healthy_option", "Healthy option"),
+    ("kid_friendly", "Kid friendly"),
+    ("high_protein", "High protein"),
+    ("low_spice", "Low spice"),
+    ("festive_special", "Festive special"),
+]
+MEAL_FEATURE_LABELS = dict(MEAL_FEATURE_OPTIONS)
+
 
 def login_required(view_function):
     @wraps(view_function)
@@ -61,6 +83,21 @@ def parse_datetime(value):
     return datetime.strptime(value, "%Y-%m-%dT%H:%M")
 
 
+def normalize_meal_category(value):
+    normalized_value = (value or "").strip().lower()
+    if normalized_value in MEAL_CATEGORY_LABELS:
+        return normalized_value
+    return "mixed"
+
+
+def normalize_food_features(values):
+    selected_values = {value.strip() for value in (values or []) if value.strip()}
+    selected_labels = [
+        label for key, label in MEAL_FEATURE_OPTIONS if key in selected_values
+    ]
+    return ", ".join(selected_labels)
+
+
 def safe_run_startup_migrations():
     migration_queries = [
         """
@@ -70,6 +107,22 @@ def safe_run_startup_migrations():
         """
         ALTER TABLE users
         ADD COLUMN IF NOT EXISTS google_uid VARCHAR(255) NULL
+        """,
+        """
+        ALTER TABLE donations
+        ADD COLUMN IF NOT EXISTS meal_category VARCHAR(30) NOT NULL DEFAULT 'mixed'
+        """,
+        """
+        ALTER TABLE donations
+        ADD COLUMN IF NOT EXISTS food_features VARCHAR(255) NULL
+        """,
+        """
+        ALTER TABLE deliveries
+        ADD COLUMN IF NOT EXISTS live_location VARCHAR(255) NULL
+        """,
+        """
+        ALTER TABLE deliveries
+        ADD COLUMN IF NOT EXISTS location_updated_at TIMESTAMP NULL
         """,
     ]
 
@@ -114,6 +167,18 @@ def format_datetime(value):
     if isinstance(value, str):
         return value
     return value.strftime("%d %b %Y, %I:%M %p")
+
+
+@app.template_filter("meal_category_label")
+def meal_category_label(value):
+    return MEAL_CATEGORY_LABELS.get((value or "").strip().lower(), "Mixed Meals")
+
+
+@app.template_filter("feature_list")
+def feature_list(value):
+    if not value:
+        return []
+    return [item.strip() for item in str(value).split(",") if item.strip()]
 
 
 @app.before_request
@@ -349,9 +414,19 @@ def donor_dashboard():
         """
         SELECT
             d.*,
-            COALESCE(ngo.organization_name, ngo.full_name) AS ngo_name
+            COALESCE(ngo.organization_name, ngo.full_name) AS ngo_name,
+            vol.full_name AS volunteer_name,
+            vol.phone AS volunteer_phone,
+            del.pickup_status AS delivery_status,
+            del.live_location AS volunteer_live_location,
+            del.location_updated_at AS volunteer_location_updated_at
         FROM donations d
         LEFT JOIN users ngo ON d.accepted_ngo_id = ngo.id
+        LEFT JOIN requests req
+            ON req.donation_id = d.id
+           AND req.request_type = 'collection'
+        LEFT JOIN deliveries del ON del.request_id = req.id
+        LEFT JOIN users vol ON del.volunteer_id = vol.id
         WHERE d.donor_id = %s
         ORDER BY d.created_at DESC
         """,
@@ -403,6 +478,8 @@ def donor_dashboard():
 def post_donation():
     if request.method == "POST":
         food_name = request.form.get("food_name", "").strip()
+        meal_category = normalize_meal_category(request.form.get("meal_category", "mixed"))
+        food_features = normalize_food_features(request.form.getlist("food_features"))
         quantity = request.form.get("quantity", "").strip()
         meal_count = request.form.get("meal_count", "").strip()
         pickup_time = request.form.get("pickup_time", "").strip()
@@ -432,6 +509,8 @@ def post_donation():
                 INSERT INTO donations (
                     donor_id,
                     food_name,
+                    meal_category,
+                    food_features,
                     quantity,
                     meal_count,
                     pickup_time,
@@ -439,11 +518,13 @@ def post_donation():
                     location,
                     description
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     g.user["id"],
                     food_name,
+                    meal_category,
+                    food_features or None,
                     quantity,
                     meal_count_value,
                     pickup_datetime,
@@ -459,7 +540,11 @@ def post_donation():
         except DatabaseError as error:
             flash(f"Could not save donation: {error}", "danger")
 
-    return render_template("post_donation.html")
+    return render_template(
+        "post_donation.html",
+        meal_category_options=MEAL_CATEGORY_OPTIONS,
+        meal_feature_options=MEAL_FEATURE_OPTIONS,
+    )
 
 
 @app.route("/ngo/dashboard")
@@ -487,6 +572,8 @@ def ngo_dashboard():
             r.priority,
             d.id AS donation_id,
             d.food_name,
+            d.meal_category,
+            d.food_features,
             d.quantity,
             d.meal_count,
             d.location,
@@ -497,7 +584,10 @@ def ngo_dashboard():
             donor.phone AS donor_phone,
             del.id AS delivery_id,
             del.pickup_status,
-            COALESCE(vol.full_name, 'Not assigned yet') AS volunteer_name
+            del.live_location,
+            del.location_updated_at,
+            COALESCE(vol.full_name, 'Not assigned yet') AS volunteer_name,
+            vol.phone AS volunteer_phone
         FROM requests r
         LEFT JOIN donations d ON r.donation_id = d.id
         LEFT JOIN users donor ON d.donor_id = donor.id
@@ -714,6 +804,8 @@ def volunteer_dashboard():
             r.location AS request_location,
             r.status AS request_status,
             d.food_name,
+            d.meal_category,
+            d.food_features,
             d.quantity,
             d.meal_count,
             d.location AS donation_location,
@@ -826,9 +918,14 @@ def accept_delivery(delivery_id):
 def update_delivery_status(delivery_id):
     pickup_status = request.form.get("pickup_status", "").strip()
     delivery_notes = request.form.get("delivery_notes", "").strip()
+    live_location = request.form.get("live_location", "").strip()
 
     if pickup_status not in ["picked_up", "on_the_way", "delivered"]:
         flash("Please choose a valid delivery status.", "danger")
+        return redirect(url_for("volunteer_dashboard"))
+
+    if not live_location:
+        flash("Please share the delivery partner's current location.", "danger")
         return redirect(url_for("volunteer_dashboard"))
 
     connection = get_connection()
@@ -857,10 +954,12 @@ def update_delivery_status(delivery_id):
                 UPDATE deliveries
                 SET pickup_status = %s,
                     delivery_notes = %s,
+                    live_location = %s,
+                    location_updated_at = NOW(),
                     delivered_at = NOW()
                 WHERE id = %s
                 """,
-                (pickup_status, delivery_notes or None, delivery_id),
+                (pickup_status, delivery_notes or None, live_location, delivery_id),
             )
             cursor.execute(
                 "UPDATE requests SET status = 'closed' WHERE id = %s",
@@ -876,10 +975,12 @@ def update_delivery_status(delivery_id):
                 """
                 UPDATE deliveries
                 SET pickup_status = %s,
-                    delivery_notes = %s
+                    delivery_notes = %s,
+                    live_location = %s,
+                    location_updated_at = NOW()
                 WHERE id = %s
                 """,
-                (pickup_status, delivery_notes or None, delivery_id),
+                (pickup_status, delivery_notes or None, live_location, delivery_id),
             )
             if pickup_status == "picked_up":
                 cursor.execute(

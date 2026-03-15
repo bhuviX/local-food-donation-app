@@ -319,6 +319,50 @@ a:hover {
     color: var(--primary-dark);
 }
 
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.meal-type-badge {
+    color: var(--blue);
+}
+
+.meal-feature-badge {
+    background: rgba(47, 125, 77, 0.12);
+    color: var(--green);
+    border: 1px solid rgba(47, 125, 77, 0.14);
+}
+
+.partner-card {
+    padding: 0.85rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(36, 48, 63, 0.08);
+}
+
+.feature-check-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+}
+
+.check-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.9rem 1rem;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(36, 48, 63, 0.08);
+    cursor: pointer;
+}
+
+.check-tile input {
+    margin: 0;
+}
+
 .empty-state {
     text-align: center;
     padding: 2.5rem 1rem;
@@ -440,6 +484,10 @@ a:hover {
 
 @media (max-width: 767px) {
     .hero-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .feature-check-grid {
         grid-template-columns: 1fr;
     }
 

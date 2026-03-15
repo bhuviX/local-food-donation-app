@@ -16,6 +16,11 @@
 
             <form method="post" class="mt-4">
                 <div class="row g-3">
+                    <div class="col-12">
+                        <div class="highlight-box">
+                            <strong>Popular meal options:</strong> Breakfast packs, fruit boxes, dinner trays, snacks, beverages, and mixed family meals.
+                        </div>
+                    </div>
                     <div class="col-md-6">
                         <label class="form-label">Food Name</label>
                         <input type="text" name="food_name" class="form-control" placeholder="Veg Biryani / Packed Meals" required>
@@ -23,6 +28,14 @@
                     <div class="col-md-6">
                         <label class="form-label">Quantity</label>
                         <input type="text" name="quantity" class="form-control" placeholder="50 meal boxes" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Meal Category</label>
+                        <select name="meal_category" class="form-select">
+                            {% for value, label in meal_category_options %}
+                                <option value="{{ value }}" {% if value == 'mixed' %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Estimated Meal Count</label>
@@ -39,6 +52,17 @@
                     <div class="col-12">
                         <label class="form-label">Pickup Location</label>
                         <input type="text" name="location" class="form-control" placeholder="Restaurant address / event location" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Unique Food Features</label>
+                        <div class="feature-check-grid">
+                            {% for value, label in meal_feature_options %}
+                                <label class="check-tile">
+                                    <input type="checkbox" name="food_features" value="{{ value }}">
+                                    <span>{{ label }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
                     </div>
                     <div class="col-12">
                         <label class="form-label">Food Description</label>

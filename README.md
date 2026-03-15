@@ -22,6 +22,8 @@ The goal of the project is to connect:
 - Donor dashboard
 - Post food donation
 - Add food name, quantity, meal count, pickup time, expiry time, and location
+- Choose meal categories such as breakfast, fruits, dinner, snacks, and mixed meals
+- Add unique food feature tags like freshly cooked, fruit box, high protein, and kid friendly
 - Live food expiry timer using JavaScript
 - Track donation status
 
@@ -32,6 +34,7 @@ The goal of the project is to connect:
 - Accept donation requests
 - Mark food as collected
 - Create emergency food requests
+- View delivery partner name, phone number, and latest live location
 
 ### 4. Volunteer Features
 
@@ -39,6 +42,7 @@ The goal of the project is to connect:
 - View delivery requests
 - Accept delivery
 - Update delivery status
+- Share live delivery location updates for donors and NGOs
 - Volunteer leaderboard
 
 ### 5. Admin Panel
@@ -64,6 +68,8 @@ local-food-donation-app/
 |-- db.py
 |-- schema.sql
 |-- create_admin.py
+|-- seed_demo.py
+|-- reset-demo.cmd
 |-- requirements.txt
 |-- README.md
 |-- static/
@@ -219,6 +225,18 @@ If you want one-click scripts for this project, use:
 
 This starts the local MariaDB server and Flask app for the project.
 
+To reset the project into a demo-ready state with sample accounts and realistic records:
+
+```powershell
+.\reset-demo.cmd
+```
+
+Important:
+
+- This command clears existing app data and rebuilds demo users, donations, requests, and deliveries.
+- For the default local setup, it also starts MariaDB automatically if needed.
+- For Supabase or other PostgreSQL setups, run `python seed_demo.py` after setting your PostgreSQL environment variables.
+
 To stop both:
 
 ```powershell
@@ -279,6 +297,49 @@ Important:
 6. Login as volunteer and accept the delivery.
 7. Update the volunteer delivery status to delivered.
 8. Login as admin and review users, donations, and statistics.
+
+## Demo Reset Flow
+
+The demo seeding command prepares these accounts, all using password `demo123`:
+
+- `admin@localfood.app`
+- `donor@localfood.app`
+- `ngo@localfood.app`
+- `volunteer@localfood.app`
+
+It also creates:
+
+- 1 fruits donation available for NGO acceptance
+- 1 dinner donation waiting for volunteer pickup
+- 1 breakfast delivery already on the way with live location
+- 1 completed lunch delivery for leaderboard and impact stats
+- 1 urgent emergency request from the NGO
+
+Recommended demo order:
+
+1. Run `.\reset-demo.cmd`
+2. Run `.\start-app.cmd`
+3. Login as NGO and accept the available donation
+4. Login as volunteer and accept the open delivery
+5. Update the active delivery to delivered
+6. Login as admin and review the final dashboard totals
+
+## Automated Smoke Tests
+
+Run the lightweight regression suite with:
+
+```powershell
+.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+This test suite covers:
+
+- Landing page stats rendering
+- Registration and login behavior
+- Donor donation posting
+- NGO donation acceptance and collection
+- Volunteer delivery acceptance and status updates
+- Admin dashboard and donation removal
 
 ## Notes for BCA Project Viva
 

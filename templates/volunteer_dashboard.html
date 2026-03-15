@@ -44,12 +44,26 @@
                                         <div>
                                             <h4>{{ delivery.food_name or delivery.title }}</h4>
                                             <p class="mb-1">{{ delivery.quantity or 'As requested' }}{% if delivery.meal_count %} | {{ delivery.meal_count }} meals{% endif %}</p>
+                                            {% if delivery.food_name %}
+                                                <div class="tag-list mb-2">
+                                                    <span class="badge rounded-pill text-bg-light border meal-type-badge">
+                                                        {{ delivery.meal_category|meal_category_label }}
+                                                    </span>
+                                                    {% for feature in delivery.food_features|feature_list %}
+                                                        <span class="badge rounded-pill meal-feature-badge">{{ feature }}</span>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
                                             <p class="small text-muted mb-1">Donor: {{ delivery.donor_name or 'Emergency request' }}</p>
                                             <p class="small text-muted mb-1">NGO: {{ delivery.ngo_name }}</p>
                                             {% if delivery.donor_phone %}
                                                 <p class="small text-muted mb-1">Donor Phone: {{ delivery.donor_phone }}</p>
                                             {% endif %}
                                             <p class="small mb-1">Pickup / Delivery Area: {{ delivery.donation_location or delivery.request_location }}</p>
+                                            <p class="small mb-1">Live Location: {{ delivery.live_location or 'Share your current location in the update form.' }}</p>
+                                            {% if delivery.location_updated_at %}
+                                                <p class="small text-muted mb-1">Last Shared: {{ delivery.location_updated_at|format_datetime }}</p>
+                                            {% endif %}
                                             <p class="small text-muted mb-0">Current Status: {{ delivery.pickup_status|replace('_', ' ')|title }}</p>
                                         </div>
                                         <span class="badge text-bg-light border">{{ delivery.request_status|title }}</span>
@@ -73,6 +87,17 @@
                                             <div class="mb-3">
                                                 <label class="form-label small">Delivery Notes</label>
                                                 <textarea name="delivery_notes" rows="3" class="form-control" placeholder="Add delivery update"></textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label small">Live Location</label>
+                                                <input
+                                                    type="text"
+                                                    name="live_location"
+                                                    class="form-control"
+                                                    value="{{ delivery.live_location or delivery.donation_location or delivery.request_location }}"
+                                                    placeholder="Share your current street, area, or landmark"
+                                                    required
+                                                >
                                             </div>
                                             <button type="submit" class="btn btn-warning rounded-pill w-100">Save Update</button>
                                         </form>
